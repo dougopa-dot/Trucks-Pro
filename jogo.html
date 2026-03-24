@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { margin: 0; background: #000; color: white; font-family: sans-serif; overflow: hidden; }
+        #tela-espera { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .loader { width: 40px; height: 40px; border: 4px solid #222; border-top-color: gold; border-radius: 50%; animation: spin 1s infinite linear; margin-bottom: 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .btn-copiar { background: #333; color: gold; border: 1px solid gold; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px; font-weight: bold; }
+        .btn-copiar:hover { background: gold; color: #000; }
+
+        .painel { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); background: #111; padding: 10px 30px; border-radius: 10px; border: 1px solid #333; display: flex; gap: 40px; z-index: 100; }
+        .luzes { display: flex; gap: 5px; }
+        .luz { width: 12px; height: 12px; border-radius: 50%; background: #222; border: 1px solid #444; }
+        .vitoria { background: #0f0; box-shadow: 0 0 10px #0f0; }
+        .derrota { background: #f00; box-shadow: 0 0 10px #f00; }
+        .empate { background: #ff0; box-shadow: 0 0 10px #ff0; }
+
+        .mesa { width: 700px; height: 350px; background: radial-gradient(#2e8b2e, #0a3d0a); border: 10px solid #4d2d11; border-radius: 180px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .slot { position: absolute; width: 90px; height: 130px; left: 50%; transform: translateX(-50%); }
+        #slot-oponente { top: 20px; } #slot-meu { bottom: 20px; }
+        #mao { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+        .carta { width: 100px; cursor: pointer; border-radius: 6px; transition: 0.2s; }
+        .carta:hover { transform: translateY(-10px); }
+        #vira { position: absolute; top: 30px; right: 30px; width: 70px; border: 2px solid gold; border-radius: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="tela-espera">
+        <div class="loader"></div>
+        <h2 style="color: gold;">AGUARDANDO OPONENTE...</h2>
+        <p id="sala-info"></p>
+        <button class="btn-copiar" onclick="copiarLink()">COPIAR LINK DA SALA</button>
+    </div>
+
+    <div class="painel">
+        <div>OPONENTE<div id="luzes-ele" class="luzes"><div class="luz"></div><div class="luz"></div><div class="luz"></div></div></div>
+        <div style="text-align:center">VALE: <span id="v-mao">1</span><br>0 X 0</div>
+        <div>VOCÊ<div id="luzes-eu" class="luzes"><div class="luz"></div><div class="luz"></div><div class="luz"></div></div></div>
+    </div>
+
+    <div class="mesa"><img id="vira" src=""><div id="slot-oponente" class="slot"></div><div id="slot-meu" class="slot"></div></div>
+    <div id="mao"></div>
+
+    <script>
+        let nick = localStorage.getItem('user') || prompt("Qual seu Nome?");
+        let sala = localStorage.getItem('sala') || prompt("Qual o nome da Sala?");
+        localStorage.setItem('user', nick);
+        localStorage.setItem('sala', sala);
+
+        document.getElementById("sala-info").innerText = "Sua sala: " + sala;
+
+        const socket = new WebSocket(`ws://${window.location.host}`);
+        let quedas = 0;
+
+        socket.onopen = () => socket.send(JSON.stringify({ tipo: "entrar", sala, nick }));
+
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.tipo === "start") {
+                document.getElementById("tela-espera").style.display = "none";
+                document.getElementById("vira").src = `https://deckofcardsapi.com/static/img/${data.vira.valor}${data.vira.naipe}.png`;
+                document.getElementById("vira").style.display = "block";
+                renderMao(data.mao);
+                resetMesa();
+            }
+            if (data.tipo === "oponente_jogou") {
+                document.getElementById("slot-oponente").innerHTML = `<img src="https://deckofcardsapi.com/static/img/${data.carta.valor}${data.carta.naipe}.png" width="100%">`;
+            }
+            if (data.tipo === "fim_rodada") {
+                marcarBolinha(data.resultado);
+                setTimeout(limparMesa, 1500);
+            }
+        };
+
+        function renderMao(cartas) {
+            const m = document.getElementById("mao"); m.innerHTML = "";
+            cartas.forEach(c => {
+                const img = document.createElement("img");
+                img.src = `https://deckofcardsapi.com/static/img/${c.valor}${c.naipe}.png`;
+                img.className = "carta";
+                img.onclick = () => {
+                    socket.send(JSON.stringify({ tipo: "jogada", carta: c }));
+                    document.getElementById("slot-meu").innerHTML = `<img src="${img.src}" width="100%">`;
+                    img.remove();
+                };
+                m.appendChild(img);
+            });
+        }
+
+        function marcarBolinha(res) {
+            const eu = document.querySelectorAll("#luzes-eu .luz"), ele = document.querySelectorAll("#luzes-ele .luz");
+            if (res === "vitoria") { eu[quedas].className = "luz vitoria"; ele[quedas].className = "luz derrota"; }
+            else if (res === "derrota") { eu[quedas].className = "luz derrota"; ele[quedas].className = "luz vitoria"; }
+            else { eu[quedas].className = "luz empate"; ele[quedas].className = "luz empate"; }
+            quedas++;
+        }
+
+        function limparMesa() { document.getElementById("slot-meu").innerHTML = ""; document.getElementById("slot-oponente").innerHTML = ""; }
+        function resetMesa() { quedas = 0; document.querySelectorAll(".luz").forEach(l => l.className = "luz"); }
+
+        function copiarLink() {
+            const link = window.location.origin + "/?sala=" + sala;
+            navigator.clipboard.writeText(link);
+            alert("Link da sala copiado! Mande para seu oponente.");
+        }
+    </script>
+</body>
+</html>
