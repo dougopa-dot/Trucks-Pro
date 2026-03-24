@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Trucks Pro - Login</title>
+
+<!-- FONTE PROFISSIONAL -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at top, #111, #000);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+/* CARD LOGIN */
+.container {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(20px);
+  padding:40px;
+  border-radius:20px;
+  width:320px;
+  text-align:center;
+  box-shadow: 0 0 40px rgba(0,0,0,0.8);
+}
+
+/* LOGO */
+.logo {
+  font-size:28px;
+  font-weight:700;
+  margin-bottom:20px;
+}
+
+.logo span {
+  color:#ff3c3c;
+}
+
+/* INPUT */
+input {
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:none;
+  border-radius:10px;
+  outline:none;
+  background:#111;
+  color:white;
+}
+
+/* BOTÃO */
+button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background: linear-gradient(45deg,#ff3c3c,#ff0000);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+button:hover {
+  transform:scale(1.03);
+  box-shadow:0 0 15px rgba(255,0,0,0.5);
+}
+
+/* LINK */
+.toggle {
+  margin-top:15px;
+  color:#aaa;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.toggle:hover {
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="logo">TRUCKS <span>PRO</span></div>
+
+  <h2 id="titulo">Entrar</h2>
+
+  <input id="user" placeholder="Usuário">
+  <input id="pass" type="password" placeholder="Senha">
+
+  <button onclick="entrar()">Continuar</button>
+
+  <div class="toggle" onclick="alternar()">
+    Criar conta
+  </div>
+</div>
+
+<script>
+let modoCadastro = false;
+
+function alternar(){
+  modoCadastro = !modoCadastro;
+
+  document.getElementById("titulo").innerText =
+    modoCadastro ? "Criar Conta" : "Entrar";
+
+  document.querySelector(".toggle").innerText =
+    modoCadastro ? "Já tenho conta" : "Criar conta";
+}
+
+function entrar(){
+  let user = document.getElementById("user").value;
+
+  if(!user){
+    alert("Digite um usuário");
+    return;
+  }
+
+  // salva usuário
+  localStorage.setItem("user", user);
+
+  // vai pro lobby
+  window.location.href = "lobby.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+<script>
+    // Se o link for: meusite.com/?sala=TOP, ele já preenche a sala
+    const urlParams = new URLSearchParams(window.location.search);
+    const salaUrl = urlParams.get('sala');
+    
+    function entrarNoJogo() {
+        const nick = document.getElementById('nick').value;
+        const sala = salaUrl || document.getElementById('sala').value;
+        
+        if (nick && sala) {
+            localStorage.setItem('user', nick);
+            localStorage.setItem('sala', sala);
+            window.location.href = "jogo.html";
+        } else {
+            alert("Preencha seu nome e a sala!");
+        }
+    }
+</script>

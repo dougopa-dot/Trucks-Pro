@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; font-family: 'Poppins', sans-serif; background: radial-gradient(circle, #1a1a1a, #000); height: 100vh; display: flex; justify-content: center; align-items: center; color: white; }
+        .card { background: rgba(20, 20, 20, 0.9); padding: 50px; border-radius: 20px; border: 2px solid #ff3c3c; box-shadow: 0 0 30px rgba(255, 60, 60, 0.3); text-align: center; width: 350px; }
+        h2 { color: #ff3c3c; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 30px; }
+        input { width: 100%; padding: 15px; margin: 10px 0; background: #111; border: 1px solid #333; color: white; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        input:focus { border-color: #ff3c3c; outline: none; }
+        button { width: 100%; padding: 15px; margin-top: 20px; background: linear-gradient(45deg, #ff3c3c, #b30000); border: none; color: white; font-weight: 700; border-radius: 8px; cursor: pointer; transition: 0.3s; font-size: 18px; }
+        button:hover { transform: scale(1.03); box-shadow: 0 0 20px rgba(255, 60, 60, 0.5); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>ACESSAR MESA</h2>
+        <input type="text" id="nick" placeholder="Seu Apelido">
+        <input type="text" id="sala" placeholder="Código da Sala">
+        <button onclick="entrar()">ENTRAR NA PARTIDA</button>
+    </div>
+    <script>
+        function entrar() {
+            const n = document.getElementById('nick').value;
+            const s = document.getElementById('sala').value;
+            if(n && s) {
+                localStorage.setItem('user', n);
+                localStorage.setItem('sala', s);
+                window.location.href = 'jogo.html';
+            }
+        }
+    </script>
+</body>
+</html>
